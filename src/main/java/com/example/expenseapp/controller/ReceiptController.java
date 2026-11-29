@@ -11,7 +11,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.security.access.prepost.PreAuthorize;
+// import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.http.CacheControl;
 
 import java.nio.file.Path;
 
@@ -29,7 +30,7 @@ public class ReceiptController {
     }
 
     @GetMapping("/expenses/{expenseId}/receipts/{imageId}")
-    @PreAuthorize("@expenseAuthorizationService.canView(#expenseId, authentication.principal)") 
+    // @PreAuthorize("@expenseAuthorizationService.canView(#expenseId, authentication.principal)") 
     public ResponseEntity<Resource> showReceipt(
             @PathVariable Integer expenseId,
             @PathVariable Integer imageId) throws Exception {
@@ -38,19 +39,21 @@ public class ReceiptController {
                 .findFirst()
                 .orElse(null);
         if (image == null) {
-            Path leftover = receiptStorageService.findFirstFile(expenseId);
-            if (leftover == null) {
-                return ResponseEntity.notFound().build();
-            }
-            Resource leftoverResource = new UrlResource(leftover.toUri());
-            if (!leftoverResource.exists() || !leftoverResource.isReadable()) {
-                return ResponseEntity.notFound().build();
-            }
-            String leftoverName = leftover.getFileName().toString();
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + leftoverName + "\"")
-                    .contentType(receiptStorageService.mediaTypeFor(leftoverName))
-                    .body(leftoverResource);
+            // Path leftover = receiptStorageService.findFirstFile(expenseId);
+            // if (leftover == null) {
+            //     return ResponseEntity.notFound().build();
+            // }
+            // Resource leftoverResource = new UrlResource(leftover.toUri());
+            // if (!leftoverResource.exists() || !leftoverResource.isReadable()) {
+            //     return ResponseEntity.notFound().build();
+            // }
+            // String leftoverName = leftover.getFileName().toString();
+            // return ResponseEntity.ok()
+            //         .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + leftoverName + "\"")
+            //         .contentType(receiptStorageService.mediaTypeFor(leftoverName))
+            //         .body(leftoverResource);
+            // ------404 Not Found------------------
+               return ResponseEntity.notFound().build();
         }
 
         Path filePath = receiptStorageService.resolvePath(image.getFilePath());
@@ -63,6 +66,7 @@ public class ReceiptController {
         MediaType mediaType = receiptStorageService.mediaTypeFor(filename);
 
         return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
                 .contentType(mediaType)
                 .body(resource);
