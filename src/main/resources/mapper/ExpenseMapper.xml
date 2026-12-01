@@ -143,7 +143,6 @@
                 e.title LIKE CONCAT('%', #{keyword}, '%') ESCAPE '|'
                 OR u.user_name LIKE CONCAT('%', #{keyword}, '%') ESCAPE '|'
                 OR CASE u.user_name
-                    WHEN 'yamada' THEN '山田'
                     WHEN 'sato' THEN '佐藤'
                     WHEN 'takahashi' THEN '高橋'
                     WHEN 'ito' THEN '伊藤'
