@@ -45,7 +45,14 @@ public class ExpenseAuthorizationService {
             return false;
         }
         Integer deptId = expense.getApplicant().getDeptId();
-        return matchesCurrentStep(deptId, expenseId, loginUser, false);
+            return matchesCurrentStep(deptId, expenseId, loginUser, false)
+                || approvalRouteMapper.findCurrentStep(deptId, expenseId)
+                        .map(current -> approvalRouteMapper.findByDeptIdOrderByStep(deptId).stream()
+                                .filter(route -> loginUser.getUserId().equals(route.getApproverUserId()))
+                                .anyMatch(route -> route.getStepNumber() != null
+                                        && current.getStepNumber() != null
+                                        && current.getStepNumber() > route.getStepNumber()))
+                        .orElse(false);
     }
 
     public boolean canEdit(Integer expenseId, LoginUser loginUser) {
@@ -95,10 +102,13 @@ public class ExpenseAuthorizationService {
     }
 
     private boolean matchesCurrentStep(
+
             Integer deptId,
             Integer expenseId,
             LoginUser loginUser,
-            boolean upcomingOnly) {
+            boolean upcomingOnly) 
+
+{
         return approvalRouteMapper.findCurrentStep(deptId, expenseId)
                 .map(current -> approvalRouteMapper.findByDeptIdOrderByStep(deptId).stream()
                         .filter(route -> loginUser.getUserId().equals(route.getApproverUserId()))
