@@ -107,7 +107,6 @@ public class ExpenseAuthorizationService {
             Integer expenseId,
             LoginUser loginUser,
             boolean upcomingOnly) 
-
 {
         return approvalRouteMapper.findCurrentStep(deptId, expenseId)
                 .map(current -> approvalRouteMapper.findByDeptIdOrderByStep(deptId).stream()
