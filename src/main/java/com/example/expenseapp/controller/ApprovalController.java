@@ -97,6 +97,11 @@ public class ApprovalController {
             redirectAttributes.addFlashAttribute("approvalForm", approvalForm);
             return "redirect:/approvals/" + expenseId;
         }
+        
+        if (approvalForm.getComment() == null || approvalForm.getComment().isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage", messages.get("approval.field.comment.hint"));
+            return "redirect:/approvals/" + expenseId;
+        }
 
         try {
             approvalService.reject(expenseId, loginUser, approvalForm.getVersion(), approvalForm.getComment());
