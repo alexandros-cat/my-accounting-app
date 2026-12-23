@@ -67,7 +67,7 @@ public class ApprovalService {
         Expense expense = expenseMapper.findAccessibleByApprover(expenseId, approver.getUserId())
                 .orElseThrow(() -> new ExpenseNotFoundException(expenseId));
         if (expenseAuthorizationService.canView(expenseId, approver)
-                || expenseAuthorizationService.isUpcomingApprover(expenseId, approver)) {
+                ) {
             return expense;
         }
         throw new AccessDeniedException(messages.get("error.access.denied"));
