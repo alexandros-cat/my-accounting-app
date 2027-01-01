@@ -157,6 +157,15 @@
         FROM approval_histories ah_step
         WHERE ah_step.expense_id = e.expense_id
           AND ah_step.action IN ('APPROVE', 'REJECT')
+          AND ah_step.history_id &gt; COALESCE(
+              (
+                  SELECT MAX(sub.history_id)
+                  FROM approval_histories sub
+                  WHERE sub.expense_id = e.expense_id
+                    AND sub.action = 'SUBMIT'
+              ),
+              0
+          )
     </sql>
 
     <sql id="currentApprovalStepExists">
@@ -283,12 +292,21 @@
         FROM expenses e
         <include refid="applicantJoins"/>
         WHERE EXISTS (
-            SELECT 1
-            FROM approval_histories ah
-            WHERE ah.expense_id = e.expense_id
-              AND ah.approver_user_id = #{approverUserId}
-              AND ah.action IN ('APPROVE', 'REJECT')
-        )
+        SELECT 1
+        FROM approval_histories ah
+        WHERE ah.expense_id = e.expense_id
+          AND ah.approver_user_id = #{approverUserId}
+          AND ah.action IN ('APPROVE', 'REJECT')
+          AND ah.history_id &gt; COALESCE(
+              (
+                  SELECT MAX(sub.history_id)
+                  FROM approval_histories sub
+                  WHERE sub.expense_id = e.expense_id
+                    AND sub.action = 'SUBMIT'
+              ),
+              0
+          )
+    )
         <include refid="keywordCondition"/>
         ORDER BY e.expense_id DESC
         LIMIT 100
